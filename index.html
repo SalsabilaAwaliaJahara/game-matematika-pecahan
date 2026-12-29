@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Pecahan — Game Matematika Seru</title>
+  <meta name="description" content="Game petualangan matematika pecahan interaktif: konsep dasar, pecahan senilai, membandingkan & mengurutkan, penjumlahan & pengurangan, pilih karakter cewek/cowo, tantangan bos, dan papan peringkat!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Floating Background Scenery -->
+  <div class="bg-scenery" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="sun-glow"></div>
+    <div class="bg-hills"></div>
+  </div>
+
+  <!-- App Container -->
+  <div id="app" class="app-shell">
+
+    <!-- Persistent HUD Header (hidden on Welcome screen) -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-left">
+        <button id="btn-home-map" class="hud-player-btn" type="button" title="Kembali ke Peta / Ganti Pemain">
+          <span id="hud-avatar" class="hud-avatar"></span>
+          <span class="hud-player-meta">
+            <strong id="hud-player-name">Petualang</strong>
+            <small id="hud-player-title">Penjelajah Muda</small>
+          </span>
+        </button>
+      </div>
+      <div class="hud-center">
+        <div class="hud-pill hud-score" title="Skor Total">
+          <span class="pill-icon">🏆</span>
+          <span id="hud-score">0</span>
+        </div>
+        <div class="hud-pill hud-stars" title="Total Bintang">
+          <span class="pill-icon">⭐</span>
+          <span id="hud-stars">0/15</span>
+        </div>
+        <div class="hud-pill hud-coins" title="Koin Petualang">
+          <span class="pill-icon">🪙</span>
+          <span id="hud-coins">0</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-guide" class="icon-btn" type="button" title="Buku Rumus & Materi">📖</button>
+        <button id="btn-badges" class="icon-btn" type="button" title="Lencana Prestasi">🏅</button>
+        <button id="btn-leaderboard" class="icon-btn" type="button" title="Papan Peringkat">📊</button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Suara Aktif/Mati">🔊</button>
+      </div>
+    </header>
+
+    <!-- ============ SCREEN 1: WELCOME & CHARACTER SELECT ============ -->
+    <main id="screen-welcome" class="screen active">
+      <div class="welcome-card">
+        <div class="welcome-hero">
+          <span class="hero-badge">🎮 Game Edukasi Matematika Interaktif</span>
+          <h1 class="game-title">
+            <span class="title-top">Petualangan</span>
+            <span class="title-bottom">Pecahan!</span>
+          </h1>
+          <p class="hero-subtitle">
+            Jelajahi 5 pulau seru, taklukkan tantangan bos, pilih karakter cewek atau cowok, dan rebut peringkat <strong>#1</strong>!
+          </p>
+          <div class="topic-chips">
+            <span class="chip chip-1">🍕 Konsep Dasar</span>
+            <span class="chip chip-2">🧩 Pecahan Senilai</span>
+            <span class="chip chip-3">⚖️ Banding & Urut</span>
+            <span class="chip chip-4">🧪 Tambah & Kurang</span>
+          </div>
+        </div>
+
+        <form id="profile-form" class="profile-panel" autocomplete="off">
+          <h2 class="panel-heading">Pilih Karaktermu</h2>
+
+          <div class="gender-grid" role="radiogroup" aria-label="Pilih gender karakter">
+            <label class="gender-card selected" data-gender="girl">
+              <input type="radio" name="gender" value="girl" checked />
+              <div class="gender-avatar" id="preview-girl"></div>
+              <span class="gender-label">Cewek</span>
+              <small class="gender-role">Petualang Putri</small>
+            </label>
+            <label class="gender-card" data-gender="boy">
+              <input type="radio" name="gender" value="boy" />
+              <div class="gender-avatar" id="preview-boy"></div>
+              <span class="gender-label">Cowo</span>
+              <small class="gender-role">Petualang Putra</small>
+            </label>
+          </div>
+
+          <div class="theme-picker">
+            <span class="picker-label">Warna Kostum:</span>
+            <div class="color-dots" role="radiogroup" aria-label="Warna kostum karakter">
+              <button type="button" class="color-dot active" data-color="teal" style="--dot:#0d9488" title="Hijau Rimba"></button>
+              <button type="button" class="color-dot" data-color="coral" style="--dot:#f43f5e" title="Merah Ceria"></button>
+              <button type="button" class="color-dot" data-color="ocean" style="--dot:#2563eb" title="Biru Samudra"></button>
+              <button type="button" class="color-dot" data-color="amber" style="--dot:#d97706" title="Kuning Mentari"></button>
+              <button type="button" class="color-dot" data-color="plum" style="--dot:#9333ea" title="Ungu Ajaib"></button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="input-player-name" class="picker-label">Nama Pemain:</label>
+            <input id="input-player-name" type="text" maxlength="18" placeholder="Contoh: Alya atau Raka..." required />
+          </div>
+
+          <div class="welcome-actions">
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+              🚀 Mulai Petualangan
+            </button>
+            <button type="button" id="btn-welcome-ranking" class="btn btn-secondary btn-block">
+              🏆 Lihat Papan Peringkat
+            </button>
+          </div>
+
+          <div id="existing-profiles" class="existing-profiles hidden">
+            <span class="picker-label">Atau lanjutkan pemain tersimpan:</span>
+            <div id="profile-chips" class="profile-chips"></div>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <!-- ============ SCREEN 2: WORLD ADVENTURE MAP ============ -->
+    <section id="screen-map" class="screen">
+      <div class="map-top-bar">
+        <div>
+          <h2 class="section-title">Peta Kepulauan Pecahan</h2>
+          <p class="section-subtitle">Pilih pulau untuk dimainkan. Kumpulkan 3 bintang di tiap pulau!</p>
+        </div>
+        <div class="map-quick-actions">
+          <button type="button" id="btn-switch-player" class="btn btn-ghost btn-sm">👤 Ganti Pemain</button>
+          <button type="button" id="btn-open-blitz" class="btn btn-amber btn-sm">⚡ Tantangan Kilat (60d)</button>
+        </div>
+      </div>
+
+      <!-- Visual Adventure Path -->
+      <div class="adventure-map-board">
+        <div id="map-character-token" class="map-character-token" aria-hidden="true"></div>
+        <div id="island-grid" class="island-grid"></div>
+      </div>
+
+      <!-- Bonus Modes Row -->
+      <div class="bonus-modes-grid">
+        <div class="mode-card mode-blitz">
+          <div class="mode-icon">⚡</div>
+          <div class="mode-info">
+            <h3>Tantangan Kilat 60 Detik</h3>
+            <p>Soal campuran super cepat! Jawab beruntun untuk pengali skor <strong>×3</strong> & bonus waktu +4 detik.</p>
+          </div>
+          <button type="button" id="btn-start-blitz" class="btn btn-amber">Main Kilat</button>
+        </div>
+
+        <div class="mode-card mode-practice">
+          <div class="mode-icon">🎯</div>
+          <div class="mode-info">
+            <h3>Mode Latihan Bebas</h3>
+            <p>Ingin belajar santai tanpa batas nyawa? Pilih topik favoritmu dan lihat pembahasan visual.</p>
+          </div>
+          <div class="practice-dropdown-wrap">
+            <select id="practice-topic-select" aria-label="Pilih topik latihan">
+              <option value="konsep">Konsep Dasar</option>
+              <option value="senilai">Pecahan Senilai</option>
+              <option value="banding">Banding & Urutkan</option>
+              <option value="operasi">Tambah & Kurang</option>
+            </select>
+            <button type="button" id="btn-start-practice" class="btn btn-teal">Latihan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Top-5 Leaderboard Preview -->
+      <div class="mini-rank-card">
+        <div class="mini-rank-head">
+          <h3>🏆 Peringkat Teratas</h3>
+          <button type="button" id="btn-map-full-ranking" class="link-btn">Lihat Semua →</button>
+        </div>
+        <div id="mini-rank-list" class="mini-rank-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 3: ACTIVE GAMEPLAY ============ -->
+    <section id="screen-play" class="screen">
+      <div class="play-topbar">
+        <button type="button" id="btn-exit-play" class="btn btn-ghost btn-sm">← Peta</button>
+        <div class="play-stage-label">
+          <span id="play-stage-icon">🍕</span>
+          <strong id="play-stage-name">Pulau Konsep Dasar</strong>
+          <span id="play-progress-text" class="progress-badge">1 / 8</span>
+        </div>
+        <div class="play-status-right">
+          <div id="play-streak" class="streak-pill hidden">🔥 <span>0</span></div>
+          <div id="play-hearts" class="hearts-pill" aria-label="Sisa nyawa"></div>
+        </div>
+      </div>
+
+      <!-- Timer Bar -->
+      <div class="timer-track" id="timer-track">
+        <div id="timer-fill" class="timer-fill"></div>
+        <span id="timer-text" class="timer-text">25d</span>
+      </div>
+
+      <!-- Boss HP Bar (shown only on Kastil Bos) -->
+      <div id="boss-arena" class="boss-arena hidden">
+        <div class="boss-side player-side">
+          <div id="battle-player-avatar" class="battle-avatar"></div>
+          <span id="battle-player-name" class="battle-name">Petualang</span>
+        </div>
+        <div class="boss-hp-panel">
+          <div class="boss-hp-label">
+            <span id="boss-name">🐉 Naga Pecahan</span>
+            <span id="boss-hp-text">100 / 100 HP</span>
+          </div>
+          <div class="boss-hp-bar">
+            <div id="boss-hp-fill" class="boss-hp-fill"></div>
+          </div>
+          <small id="boss-taunt" class="boss-taunt">"Tunjukkan kehebatan pecahanmu!"</small>
+        </div>
+        <div class="boss-side enemy-side">
+          <div id="battle-boss-avatar" class="battle-avatar boss-sprite"></div>
+        </div>
+      </div>
+
+      <!-- Main Question Card -->
+      <div class="question-card" id="question-card">
+        <div class="question-meta">
+          <span id="q-type-badge" class="q-type-badge">Konsep Dasar</span>
+          <span id="q-points-badge" class="q-points-badge">+100 Poin</span>
+          <span id="q-difficulty-badge" class="q-diff-badge">Mudah</span>
+        </div>
+
+        <h3 id="q-prompt" class="q-prompt">Pertanyaan muncul di sini</h3>
+
+        <!-- Visual Area (SVG Pizza/Bar/Scale/Potion) -->
+        <div id="q-visual" class="q-visual"></div>
+
+        <!-- Dynamic Interactive Answer Area -->
+        <div id="q-interaction" class="q-interaction"></div>
+
+        <!-- Power-ups row -->
+        <div class="powerup-row" id="powerup-row">
+          <button type="button" id="btn-power-hint" class="powerup-btn" title="Gunakan Petunjuk (10 Koin atau gratis)">
+            💡 Petunjuk <span id="hint-count-badge" class="pu-badge">3</span>
+          </button>
+          <button type="button" id="btn-power-5050" class="powerup-btn" title="Hapus 2 pilihan salah (15 Koin)">
+            ✂️ 50:50 <span class="pu-cost">15🪙</span>
+          </button>
+          <button type="button" id="btn-power-heal" class="powerup-btn" title="Tambah +1 Nyawa (25 Koin)">
+            ❤️ +1 Nyawa <span class="pu-cost">25🪙</span>
+          </button>
+        </div>
+
+        <!-- Hint Box -->
+        <div id="hint-box" class="hint-box hidden"></div>
+
+        <!-- Feedback & Explanation Drawer -->
+        <div id="feedback-box" class="feedback-box hidden">
+          <div class="feedback-head">
+            <span id="feedback-emoji" class="feedback-emoji">🎉</span>
+            <div>
+              <strong id="feedback-title">Benar!</strong>
+              <p id="feedback-subtitle">+100 Poin</p>
+            </div>
+          </div>
+          <div id="feedback-visual" class="feedback-visual"></div>
+          <p id="feedback-explain" class="feedback-explain"></p>
+          <button type="button" id="btn-next-question" class="btn btn-primary btn-lg">
+            Soal Berikutnya →
+          </button>
+        </div>
+      </div>
+
+      <!-- Running Score Strip -->
+      <div class="play-footer-strip">
+        <span>Skor Sesi: <strong id="session-score">0</strong></span>
+        <span>Benar: <strong id="session-correct">0</strong></span>
+        <span>Kombo Terbaik: <strong id="session-best-streak">0</strong></span>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 4: RESULT SUMMARY ============ -->
+    <section id="screen-result" class="screen">
+      <div class="result-card">
+        <div id="result-avatar" class="result-avatar"></div>
+        <h2 id="result-title" class="result-title">Misi Selesai!</h2>
+        <p id="result-subtitle" class="result-subtitle">Kerja bagus, Petualang!</p>
+
+        <div id="result-stars" class="result-stars" aria-label="Bintang yang diperoleh"></div>
+
+        <div class="result-stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Skor Sesi</span>
+            <strong id="res-score" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Akurasi</span>
+            <strong id="res-accuracy" class="stat-value">0%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Kombo Maks</span>
+            <strong id="res-streak" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Koin Dapat</span>
+            <strong id="res-coins" class="stat-value">+0</strong>
+          </div>
+        </div>
+
+        <div id="result-rank-banner" class="rank-banner"></div>
+        <div id="result-new-badges" class="new-badges hidden"></div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-result-retry" class="btn btn-secondary">🔄 Main Lagi</button>
+          <button type="button" id="btn-result-ranking" class="btn btn-amber">🏆 Peringkat</button>
+          <button type="button" id="btn-result-next" class="btn btn-primary">Pulau Berikutnya →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 5: LEADERBOARD ============ -->
+    <section id="screen-leaderboard" class="screen">
+      <div class="panel-card">
+        <div class="panel-topbar">
+          <div>
+            <h2 class="section-title">🏆 Urutan Peringkat Petualang</h2>
+            <p class="section-subtitle">Siapa jagoan pecahan terbaik? Ayo naik ke peringkat #1!</p>
+          </div>
+          <button type="button" id="btn-lb-back" class="btn btn-ghost btn-sm">← Kembali</button>
+        </div>
+
+        <div class="lb-controls">
+          <div class="filter-pills" id="lb-gender-filter">
+            <button type="button" class="filter-pill active" data-filter="all">Semua</button>
+            <button type="button" class="filter-pill" data-filter="girl">👧 Cewek</button>
+            <button type="button" class="filter-pill" data-filter="boy">👦 Cowo</button>
+          </div>
+          <div class="filter-pills" id="lb-mode-filter">
+            <button type="button" class="filter-pill active" data-mode="total">Skor Total</button>
+            <button type="button" class="filter-pill" data-mode="blitz">⚡ Kilat 60d</button>
+          </div>
+        </div>
+
+        <!-- Podium Top 3 -->
+        <div id="lb-podium" class="lb-podium"></div>
+
+        <!-- Ranking Table -->
+        <div class="lb-table-wrap">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pemain</th>
+                <th>Gelar</th>
+                <th>Bintang</th>
+                <th>Akurasi</th>
+                <th class="num">Skor</th>
+              </tr>
+            </thead>
+            <tbody id="lb-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="lb-footer">
+          <small class="lb-note">💡 Peringkat tersimpan di perangkat ini (termasuk rival petualang sebagai target tantangan).</small>
+          <button type="button" id="btn-reset-lb" class="btn btn-danger-ghost btn-sm">Reset Skor Pemain</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============ MODAL: BUKU MATERI PECAHAN ============ -->
+  <div id="modal-guide" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-backdrop" data-close-modal="modal-guide"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="guide-title">📖 Buku Ajaib Pecahan</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-guide" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body guide-tabs-wrap">
+        <div class="guide-tabs">
+          <button type="button" class="guide-tab active" data-tab="konsep">Konsep</button>
+          <button type="button" class="guide-tab" data-tab="senilai">Senilai</button>
+          <button type="button" class="guide-tab" data-tab="banding">Banding & Urut</button>
+          <button type="button" class="guide-tab" data-tab="operasi">Tambah & Kurang</button>
+        </div>
+        <div id="guide-content" class="guide-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: LENCANA PRESTASI ============ -->
+  <div id="modal-badges" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="badges-title">
+    <div class="modal-backdrop" data-close-modal="modal-badges"></div>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="badges-title">🏅 Koleksi Lencana</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-badges" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="badges-grid" class="badges-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="js/sound.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/visuals.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
